@@ -1,0 +1,93 @@
+{
+  "notice": "Hasil aktual uji lokal penyusunan, bukan angka latency wajib mahasiswa. Konteks Python3.12; 30 request per phase, window20.",
+  "phases": [
+    {
+      "phase": "baseline",
+      "mode": "normal",
+      "requests_sent": 30,
+      "valid_total": 30,
+      "errors_total": 0,
+      "invalid_total": 0,
+      "window_type": "last valid completed requests",
+      "window_size": 20,
+      "window_n": 20,
+      "success_pct": 100.0,
+      "error_pct": 0.0,
+      "p95_ms": 1.403,
+      "min_samples": 20,
+      "stale_after_seconds": 60,
+      "error_threshold_pct": 5.0,
+      "latency_threshold_ms": 250,
+      "alert": "OK",
+      "reasons": [],
+      "latest_trace_id": "07a63ab6c4d48a935c3c319f3a84fbe1"
+    },
+    {
+      "phase": "slow",
+      "mode": "slow",
+      "requests_sent": 30,
+      "valid_total": 60,
+      "errors_total": 0,
+      "invalid_total": 0,
+      "window_type": "last valid completed requests",
+      "window_size": 20,
+      "window_n": 20,
+      "success_pct": 100.0,
+      "error_pct": 0.0,
+      "p95_ms": 352.537,
+      "min_samples": 20,
+      "stale_after_seconds": 60,
+      "error_threshold_pct": 5.0,
+      "latency_threshold_ms": 250,
+      "alert": "FIRING",
+      "reasons": [
+        "p95 above threshold"
+      ],
+      "latest_trace_id": "03cdfd485f5f7aee2ed8580e3f0397af"
+    },
+    {
+      "phase": "errors",
+      "mode": "error",
+      "requests_sent": 30,
+      "valid_total": 90,
+      "errors_total": 30,
+      "invalid_total": 0,
+      "window_type": "last valid completed requests",
+      "window_size": 20,
+      "window_n": 20,
+      "success_pct": 0.0,
+      "error_pct": 100.0,
+      "p95_ms": 1.141,
+      "min_samples": 20,
+      "stale_after_seconds": 60,
+      "error_threshold_pct": 5.0,
+      "latency_threshold_ms": 250,
+      "alert": "FIRING",
+      "reasons": [
+        "error rate above threshold"
+      ],
+      "latest_trace_id": "63411693a5bfec0b49e4e0b7c41f6615"
+    },
+    {
+      "phase": "recovered",
+      "mode": "normal",
+      "requests_sent": 30,
+      "valid_total": 120,
+      "errors_total": 30,
+      "invalid_total": 0,
+      "window_type": "last valid completed requests",
+      "window_size": 20,
+      "window_n": 20,
+      "success_pct": 100.0,
+      "error_pct": 0.0,
+      "p95_ms": 1.084,
+      "min_samples": 20,
+      "stale_after_seconds": 60,
+      "error_threshold_pct": 5.0,
+      "latency_threshold_ms": 250,
+      "alert": "OK",
+      "reasons": [],
+      "latest_trace_id": "e3b7b72b8632c4ec572b17bc08455990"
+    }
+  ]
+}

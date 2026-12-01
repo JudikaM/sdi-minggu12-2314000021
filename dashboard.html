@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SDI 12 — Observability Lab</title>
+<style>
+body{font:16px system-ui,sans-serif;color:#15323a;background:#f5f8f7;max-width:1050px;margin:35px auto;padding:0 20px}h1{font-size:30px}h2{margin-top:30px}dl{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}dl div{border-top:2px solid #168780;padding-top:12px}dt{color:#52656c}dd{font-size:30px;margin:8px 0}.state{padding:16px;background:#e4e9e8;font-size:21px;font-weight:700}.OK{background:#d7f0e4}.FIRING,.ERROR{background:#ffe0d7}.NO_DATA{background:#fff0ca}table{width:100%;border-collapse:collapse;background:white}th,td{text-align:left;padding:10px;border-bottom:1px solid #dbe4e0}small{color:#52656c}button{background:#087d79;color:white;padding:11px;border:0;font-size:16px;cursor:pointer}code{overflow-wrap:anywhere}#reason{min-height:25px}@media(max-width:640px){dl{grid-template-columns:1fr 1fr}table{font-size:13px}}
+</style>
+<h1>SDI Minggu 12 — Observability Lab</h1>
+<p>Dua layanan HTTP lokal. Metrics berikut hanya mencakup transaksi valid <code>/biaya</code> yang telah selesai.</p>
+<p id="state" class="state NO_DATA">Memuat data…</p><p id="reason"></p>
+<dl>
+<div><dt>Transaksi dalam window</dt><dd id="n">—</dd></div>
+<div><dt>Keberhasilan</dt><dd id="success">—</dd></div>
+<div><dt>Error</dt><dd id="error">—</dd></div>
+<div><dt>P95 server (ms)</dt><dd id="p95">—</dd></div>
+<div><dt>Total valid sejak startup</dt><dd id="total">—</dd></div>
+<div><dt>Total input tidak valid</dt><dd id="invalid">—</dd></div>
+</dl>
+<p><small id="rules">Memuat aturan alert…</small></p>
+<h2>Trace request terbaru</h2><p><code id="traceid">Belum tersedia</code></p>
+<button id="show">Muat trace terbaru</button>
+<p>Durasi parent mencakup child. Jangan menjumlahkan seluruh durasi span.</p>
+<table><thead><tr><th>Service</th><th>Span</th><th>Durasi ms</th><th>Status</th><th>Parent span ID</th></tr></thead><tbody id="spans"></tbody></table>
+<p id="updated"></p>
+<script>
+let traceId=null;
+const el=id=>document.getElementById(id);
+async function refresh(){
+ try{
+  const r=await fetch('/metrics.json',{cache:'no-store'});if(!r.ok)throw Error('metrics unavailable');const m=await r.json();
+  el('state').className='state '+m.alert;el('state').textContent=m.alert;
+  el('reason').textContent=m.reasons.join(', ');
+  el('n').textContent=m.window_n;el('success').textContent=m.success_pct===null?'—':m.success_pct+'%';
+  el('error').textContent=m.error_pct===null?'—':m.error_pct+'%';el('p95').textContent=m.p95_ms??'—';
+  el('total').textContent=m.valid_total;el('invalid').textContent=m.invalid_total;
+  el('rules').textContent='Window: '+m.window_size+' transaksi valid terakhir. Minimal '+m.min_samples+' sampel. Alert jika error > '+m.error_threshold_pct+'% atau P95 > '+m.latency_threshold_ms+' ms. Tanpa traffic baru > '+m.stale_after_seconds+' detik: NO_DATA. Bukan window waktu atau SLO produksi.';
+  traceId=m.latest_trace_id;el('traceid').textContent=traceId??'Belum tersedia';
+  el('updated').textContent='Pembaruan browser: '+new Date().toLocaleTimeString();
+ }catch(e){el('state').className='state ERROR';el('state').textContent='ERROR: metrics tidak dapat diambil';el('reason').textContent='Angka terakhir belum membuktikan keadaan layanan saat ini.';}
+}
+el('show').onclick=async()=>{
+ if(!traceId)return;
+ try{const r=await fetch('/trace?id='+encodeURIComponent(traceId));if(!r.ok)throw Error('trace unavailable');const data=await r.json();el('spans').replaceChildren();
+  for(const s of data.spans){const tr=document.createElement('tr');for(const v of [s.service,s.name,s.duration_ms,s.status,s.parent_span_id??'(root)']){const td=document.createElement('td');td.textContent=v;tr.append(td)}el('spans').append(tr)}
+ }catch(e){el('reason').textContent='Trace belum tersedia. Periksa layanan dan file telemetry.'}
+};refresh();setInterval(refresh,2000);
+</script></html>

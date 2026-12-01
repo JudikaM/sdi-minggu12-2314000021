@@ -1,0 +1,7 @@
+{
+  "window": 20,
+  "min_samples": 20,
+  "stale_seconds": 60,
+  "error_threshold": 0.05,
+  "latency_threshold_ms": 250
+}
